@@ -12,7 +12,10 @@ TBD - created by archiving change add-ai-setup-script. Update Purpose after arch
 並且應該支援 `requires-python`。
 
 ### Requirement: Usage Documentation (使用說明文件)
+
 `script/README.md` MUST (必須) 提供關於如何使用腳本的清晰說明。
+
+> **變更說明**：更新指令範例，將 `maintain` 改為 `update`。
 
 #### 場景：README 內容
 當使用者閱讀 README 時
