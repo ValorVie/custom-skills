@@ -1,12 +1,21 @@
-.DS_Store
+# Node
+node_modules/
+dist/
+
+# Python
 .venv
 __pycache__
-logs
 
-backups
-disabled
+# macOS
+.DS_Store
 
 # Build artifacts
 build
 dist
 *.egg-info
+
+# 專案專用
+logs
+backups
+disabled
+.env

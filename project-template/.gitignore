@@ -1,0 +1,21 @@
+# Node
+node_modules/
+dist/
+
+# Python
+.venv
+__pycache__
+
+# macOS
+.DS_Store
+
+# Build artifacts
+build
+dist
+*.egg-info
+
+# 專案專用
+logs
+backups
+disabled
+.env
