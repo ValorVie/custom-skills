@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Find directory with mypy config
@@ -41,7 +41,7 @@ function findMypyConfigDir(filePath, deps = {}) {
  * @returns {{hasErrors: boolean, errors: string[]}}
  */
 function runMypy(filePath, deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { hasErrors: false, errors: [] };
@@ -53,7 +53,7 @@ function runMypy(filePath, deps = {}) {
   }
 
   try {
-    _execSync(`mypy --no-error-summary ${JSON.stringify(filePath)}`, {
+    _execFileSync('mypy', ['--no-error-summary', filePath], {
       cwd: configDir,
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe'],

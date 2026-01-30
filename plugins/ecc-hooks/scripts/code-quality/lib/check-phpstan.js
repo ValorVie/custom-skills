@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Find project root with PHPStan
@@ -38,7 +38,7 @@ function findPhpStanRoot(filePath, deps = {}) {
  * @returns {{hasErrors: boolean, errors: string[]}}
  */
 function runPhpStan(filePath, deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { hasErrors: false, errors: [] };
@@ -50,8 +50,9 @@ function runPhpStan(filePath, deps = {}) {
   }
 
   try {
-    _execSync(
-      `${path.join(root, 'vendor/bin/phpstan')} analyse --error-format=raw ${JSON.stringify(filePath)}`,
+    _execFileSync(
+      path.join(root, 'vendor/bin/phpstan'),
+      ['analyse', '--error-format=raw', filePath],
       {
         cwd: root,
         encoding: 'utf8',

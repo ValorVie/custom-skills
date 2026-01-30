@@ -3,24 +3,24 @@
  * Auto-format JS/TS files with Prettier
  */
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Format a file with Prettier
  * @param {string} filePath - Path to the file to format
  * @param {object} [deps] - Injectable dependencies for testing
- * @param {function} [deps.execSync] - execSync function
+ * @param {function} [deps.execFileSync] - execFileSync function
  * @returns {{success: boolean, message: string}}
  */
 function formatWithPrettier(filePath, deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { success: false, message: '' };
   }
 
   try {
-    _execSync(`npx prettier --write ${JSON.stringify(filePath)}`, {
+    _execFileSync('npx', ['prettier', '--write', filePath], {
       stdio: ['pipe', 'pipe', 'pipe']
     });
     return {

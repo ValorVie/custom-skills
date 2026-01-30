@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Find tsconfig.json in parent directories
@@ -38,7 +38,7 @@ function findTsConfigDir(filePath, deps = {}) {
  * @returns {{hasErrors: boolean, errors: string[]}}
  */
 function checkTypeScript(filePath, deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { hasErrors: false, errors: [] };
@@ -50,7 +50,7 @@ function checkTypeScript(filePath, deps = {}) {
   }
 
   try {
-    _execSync('npx tsc --noEmit 2>&1', {
+    _execFileSync('npx', ['tsc', '--noEmit'], {
       cwd: tsConfigDir,
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe'],

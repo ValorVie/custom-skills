@@ -3,7 +3,7 @@
  * Auto-format Python files with Ruff or Black
  */
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Format a Python file with Ruff or Black
@@ -12,7 +12,7 @@ const { execSync } = require('child_process');
  * @returns {{success: boolean, formatter: string|null, message: string}}
  */
 function formatPythonFile(filePath, deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { success: false, formatter: null, message: '' };
@@ -20,7 +20,7 @@ function formatPythonFile(filePath, deps = {}) {
 
   // Try Ruff first
   try {
-    _execSync(`ruff format ${JSON.stringify(filePath)}`, {
+    _execFileSync('ruff', ['format', filePath], {
       stdio: ['pipe', 'pipe', 'pipe']
     });
     return {
@@ -34,7 +34,7 @@ function formatPythonFile(filePath, deps = {}) {
 
   // Fall back to Black
   try {
-    _execSync(`black ${JSON.stringify(filePath)}`, {
+    _execFileSync('black', [filePath], {
       stdio: ['pipe', 'pipe', 'pipe']
     });
     return {

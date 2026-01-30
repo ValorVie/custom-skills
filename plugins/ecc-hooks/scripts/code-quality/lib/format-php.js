@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Find project root with Pint or PHP-CS-Fixer
@@ -42,7 +42,7 @@ function findProjectRoot(filePath, deps = {}) {
  */
 function formatPhpFile(filePath, deps = {}) {
   const _fs = deps.fs || fs;
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   if (!filePath) {
     return { success: false, formatter: null, message: '' };
@@ -58,7 +58,7 @@ function formatPhpFile(filePath, deps = {}) {
 
   if (_fs.existsSync(pint)) {
     try {
-      _execSync(`${pint} ${JSON.stringify(filePath)}`, {
+      _execFileSync(pint, [filePath], {
         cwd: root,
         stdio: ['pipe', 'pipe', 'pipe']
       });
@@ -74,7 +74,7 @@ function formatPhpFile(filePath, deps = {}) {
 
   if (_fs.existsSync(fixer)) {
     try {
-      _execSync(`${fixer} fix ${JSON.stringify(filePath)}`, {
+      _execFileSync(fixer, ['fix', filePath], {
         cwd: root,
         stdio: ['pipe', 'pipe', 'pipe']
       });
