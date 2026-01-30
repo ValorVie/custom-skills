@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from utils import (
     get_temp_dir,
+    get_project_name,
     read_file,
     write_file,
     log
@@ -36,7 +37,7 @@ from utils import (
 def main():
     # Track tool call count (increment in a temp file)
     # Use a session-specific counter file based on session ID from environment
-    session_id = os.environ.get('CLAUDE_SESSION_ID', os.environ.get('PPID', 'default'))
+    session_id = os.environ.get('CLAUDE_SESSION_ID') or get_project_name() or 'default'
     counter_file = get_temp_dir() / f'claude-tool-count-{session_id}'
     threshold = int(os.environ.get('COMPACT_THRESHOLD', '50'))
 

@@ -7,7 +7,7 @@
  */
 
 const fs = require('fs');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 /**
  * Check if we're in a git repository
@@ -15,10 +15,10 @@ const { execSync } = require('child_process');
  * @returns {boolean}
  */
 function isGitRepo(deps = {}) {
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   try {
-    _execSync('git rev-parse --git-dir', {
+    _execFileSync('git', ['rev-parse', '--git-dir'], {
       stdio: ['pipe', 'pipe', 'pipe']
     });
     return true;
@@ -34,10 +34,10 @@ function isGitRepo(deps = {}) {
  */
 function getModifiedFiles(deps = {}) {
   const _fs = deps.fs || fs;
-  const _execSync = deps.execSync || execSync;
+  const _execFileSync = deps.execFileSync || execFileSync;
 
   try {
-    const files = _execSync('git diff --name-only HEAD', {
+    const files = _execFileSync('git', ['diff', '--name-only', 'HEAD'], {
       encoding: 'utf8',
       timeout: 5000
     })

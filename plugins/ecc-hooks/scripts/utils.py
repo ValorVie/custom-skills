@@ -169,6 +169,26 @@ def append_file(file_path: Path, content: str) -> None:
         f.write(content)
 
 
+def get_project_name() -> Optional[str]:
+    """Get the project name from git repo name or current directory name."""
+    import subprocess
+    try:
+        result = subprocess.run(
+            ['git', 'rev-parse', '--show-toplevel'],
+            capture_output=True, text=True, timeout=5
+        )
+        if result.returncode == 0:
+            return Path(result.stdout.strip()).name
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+
+    # Fall back to current directory name
+    try:
+        return Path.cwd().name
+    except OSError:
+        return None
+
+
 def command_exists(cmd: str) -> bool:
     """Check if a command exists in PATH."""
     # Validate command name - only allow alphanumeric, dash, underscore, dot
