@@ -23,7 +23,7 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 給定執行 `ai-dev clone` 時
 則應該分發到以下目錄：
 - Claude Code: `~/.claude/skills/`, `~/.claude/commands/`, `~/.claude/agents/`, `~/.claude/workflows/`
-- OpenCode: `~/.config/opencode/skills/`, `~/.config/opencode/commands/`, `~/.config/opencode/agents/`, `~/.config/opencode/plugin/ecc-hooks/`
+- OpenCode: `~/.config/opencode/skills/`, `~/.config/opencode/commands/`, `~/.config/opencode/agents/`, `~/.config/opencode/plugins/`
 - Gemini CLI: `~/.gemini/skills/`, `~/.gemini/commands/`
 - Codex: `~/.codex/skills/`
 - Antigravity: `~/.gemini/antigravity/global_skills/`, `~/.gemini/antigravity/global_workflows/`
@@ -34,16 +34,34 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 
 #### Scenario: COPY_TARGETS 包含 opencode plugins
 - **WHEN** 檢查 `shared.py` 中的 `COPY_TARGETS["opencode"]`
-- **THEN** SHALL 包含 `"plugins"` 項目，目標為 `get_opencode_config_dir() / "plugin" / "ecc-hooks"`
+- **THEN** SHALL 包含 `"plugins"` 項目，目標為 `get_opencode_config_dir() / "plugins"`
 
 #### Scenario: 分發邏輯處理 plugins
 - **WHEN** `copy_custom_skills_to_targets()` 執行 opencode 平台分發
 - **THEN** SHALL 將 `plugins/ecc-hooks-opencode/` 的內容複製到 OpenCode plugin 目標目錄
-- **THEN** 複製 SHALL 包含 `plugin.ts`、`package.json` 和 `scripts/` 子目錄
+- **THEN** 分發結果 SHALL 符合 OpenCode 可直接載入的目錄格式
 
 #### Scenario: paths.py 提供 plugin 路徑
 - **WHEN** 呼叫 `get_opencode_plugin_dir()`
-- **THEN** SHALL 回傳 `~/.config/opencode/plugin`
+- **THEN** SHALL 回傳 `~/.config/opencode/plugins`
+
+### Requirement: OpenCode plugin 分發結果包含第一層 entry 檔
+
+`ai-dev clone` 分發 OpenCode plugin 後，`plugins/` 第一層 MUST 包含可直接被 OpenCode loader 掃描的明確 entry 檔（`*.ts` 或 `*.js`）。
+
+#### Scenario: 第一層 entry 檔存在
+- **WHEN** 執行 `ai-dev clone` 完成 OpenCode plugin 分發
+- **THEN** `~/.config/opencode/plugins/` 第一層 SHALL 至少存在一個明確 entry 檔
+- **THEN** entry 檔名稱 SHALL 可明確對應 plugin（例如 `<plugin-name>.ts` 或 `<plugin-name>.js`）
+
+### Requirement: OpenCode plugin 路徑遷移相容
+
+系統 MUST 在遷移期間處理舊路徑 `~/.config/opencode/plugin/...` 與新路徑 `~/.config/opencode/plugins/...` 的相容性。
+
+#### Scenario: 舊路徑存在時提供遷移策略
+- **WHEN** 偵測到 `~/.config/opencode/plugin/...` 已存在 plugin 資料
+- **THEN** 系統 SHALL 提供一次性搬遷或 fallback 相容策略
+- **THEN** 系統 SHALL 提示使用者目前採用的新舊路徑狀態
 
 #### Scenario: 開發者模式 - 整合外部來源到開發目錄
 
@@ -79,4 +97,3 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 則應該：
 1. 顯示錯誤訊息指出來源目錄不存在
 2. 建議先執行 `ai-dev install` 或 `ai-dev update`
-
