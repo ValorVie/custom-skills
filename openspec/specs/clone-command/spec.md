@@ -1,13 +1,10 @@
-# clone-command Specification
+## MODIFIED Requirements
 
-## Purpose
-TBD - created by archiving change simplify-upstream-architecture. Update Purpose after archive.
-## Requirements
 ### Requirement: Clone Command (分發指令)
 
 CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內容分發到各工具目錄。
 
-> **變更說明**：當 skill 目錄包含 `.clonepolicy.json` 時，改用逐檔複製並依策略處理，取代原有的整個目錄 `copytree`。
+> **變更說明**：分發流程新增 ECC 選擇性分發階段。在 custom-skills 和 custom repos 分發完成後，從 `~/.config/everything-claude-code/` 根據 `upstream/distribution.yaml` 選擇性分發 ECC 的 skills/agents/commands。
 
 #### Scenario: 基本分發流程（使用者模式）
 
@@ -16,7 +13,16 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 則應該：
 1. 直接執行 Stage 3（分發到各工具目錄）
 2. 不執行 Stage 2（不整合外部來源到 custom-skills）
-3. 顯示分發的目標與結果
+3. 讀取 `upstream/distribution.yaml` 執行 ECC 選擇性分發
+4. 顯示分發的目標與結果
+
+#### Scenario: 分發順序
+
+- **WHEN** 執行 `ai-dev clone`
+- **THEN** 分發順序 SHALL 為：
+  1. custom-skills 本身（skills, commands, agents, workflows）
+  2. custom repos（repos.yaml 中的自訂 repo）
+  3. ECC 選擇性分發（distribution.yaml 定義的規則）
 
 #### Scenario: 分發目標
 
@@ -24,7 +30,7 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 則應該分發到以下目錄：
 - Claude Code: `~/.claude/skills/`, `~/.claude/commands/`, `~/.claude/agents/`, `~/.claude/workflows/`
 - OpenCode: `~/.config/opencode/skills/`, `~/.config/opencode/commands/`, `~/.config/opencode/agents/`, `~/.config/opencode/plugins/`
-- Gemini CLI: `~/.gemini/skills/`, `~/.gemini/commands/`
+- Gemini CLI: `~/.gemini/skills/`, `~/.gemini/commands/`, `~/.gemini/agents/`
 - Codex: `~/.codex/skills/`
 - Antigravity: `~/.gemini/antigravity/global_skills/`, `~/.gemini/antigravity/global_workflows/`
 
@@ -46,72 +52,10 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 - **THEN** 該 skill SHALL 不參與目錄層級的 ManifestTracker 衝突檢測（因已在檔案層級處理）
 - **THEN** ManifestTracker 仍 SHALL 記錄該 skill 的 hash（用於孤兒清理等功能）
 
-### Requirement: clone 分發目標包含 OpenCode plugin
+## REMOVED Requirements
 
-`ai-dev clone` 的分發邏輯 SHALL 支援將 OpenCode plugin 複製到目標目錄。
+### Requirement: 開發者模式整合 ECC 來源
 
-#### Scenario: COPY_TARGETS 包含 opencode plugins
-- **WHEN** 檢查 `shared.py` 中的 `COPY_TARGETS["opencode"]`
-- **THEN** SHALL 包含 `"plugins"` 項目，目標為 `get_opencode_config_dir() / "plugins"`
+**Reason**: ECC 內容改由 clone 分發流程直接從 `~/.config/everything-claude-code/` 處理，不再需要將 ECC 整合進開發目錄。`integrate_to_dev_project()` 的 ECC 段落（`shared.py:1561-1598`）應移除。
 
-#### Scenario: 分發邏輯處理 plugins
-- **WHEN** `copy_custom_skills_to_targets()` 執行 opencode 平台分發
-- **THEN** SHALL 將 `plugins/ecc-hooks-opencode/` 的內容複製到 OpenCode plugin 目標目錄
-- **THEN** 分發結果 SHALL 符合 OpenCode 可直接載入的目錄格式
-
-#### Scenario: paths.py 提供 plugin 路徑
-- **WHEN** 呼叫 `get_opencode_plugin_dir()`
-- **THEN** SHALL 回傳 `~/.config/opencode/plugins`
-
-### Requirement: OpenCode plugin 分發結果包含第一層 entry 檔
-
-`ai-dev clone` 分發 OpenCode plugin 後，`plugins/` 第一層 MUST 包含可直接被 OpenCode loader 掃描的明確 entry 檔（`*.ts` 或 `*.js`）。
-
-#### Scenario: 第一層 entry 檔存在
-- **WHEN** 執行 `ai-dev clone` 完成 OpenCode plugin 分發
-- **THEN** `~/.config/opencode/plugins/` 第一層 SHALL 至少存在一個明確 entry 檔
-- **THEN** entry 檔名稱 SHALL 可明確對應 plugin（例如 `<plugin-name>.ts` 或 `<plugin-name>.js`）
-
-### Requirement: OpenCode plugin 路徑遷移相容
-
-系統 MUST 在遷移期間處理舊路徑 `~/.config/opencode/plugin/...` 與新路徑 `~/.config/opencode/plugins/...` 的相容性。
-
-#### Scenario: 舊路徑存在時提供遷移策略
-- **WHEN** 偵測到 `~/.config/opencode/plugin/...` 已存在 plugin 資料
-- **THEN** 系統 SHALL 提供一次性搬遷或 fallback 相容策略
-- **THEN** 系統 SHALL 提示使用者目前採用的新舊路徑狀態
-
-#### Scenario: 開發者模式 - 整合外部來源到開發目錄
-
-給定使用者位於 custom-skills 開發目錄（非 `~/.config/custom-skills`）
-且該目錄的 `pyproject.toml` 包含 `name = "ai-dev"`
-當執行 `ai-dev clone --sync-project` 時
-則應該：
-1. 將外部來源整合到當前開發目錄：
-   - UDS skills, agents, workflows, commands
-   - Obsidian skills
-   - Anthropic skill-creator
-   - ECC skills, agents, commands（從 sources/ecc）
-2. 然後從 `~/.config/custom-skills` 分發到各工具目錄
-
-#### Scenario: 開發目錄提示
-
-給定使用者位於 custom-skills 開發目錄（非 `~/.config/custom-skills`）
-當執行 `ai-dev clone` 且未使用 `--sync-project` 時
-則應該顯示提示訊息建議使用 `--sync-project` 來整合外部來源
-
-#### Scenario: 在 ~/.config/custom-skills 執行時跳過整合
-
-給定使用者位於 `~/.config/custom-skills` 目錄
-當執行 `ai-dev clone --sync-project` 時
-則應該：
-1. 跳過整合步驟（因為這是分發目錄本身）
-2. 只執行 Stage 3 分發
-
-#### Scenario: 無來源目錄時的錯誤處理
-
-給定 `~/.config/custom-skills/` 目錄不存在
-當執行 `ai-dev clone` 時
-則應該：
-1. 顯示錯誤訊息指出來源目錄不存在
-2. 建議先執行 `ai-dev install` 或 `ai-dev update`
+**Migration**: ECC 的 skills/agents/commands 由 `ai-dev clone` 的 ECC 選擇性分發階段處理，直接分發到目標目錄。開發者不再需要在 repo 內維護 `sources/ecc/` 目錄。
