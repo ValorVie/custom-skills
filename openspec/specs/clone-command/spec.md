@@ -1,10 +1,14 @@
-## MODIFIED Requirements
+# Clone Command Specification
 
+## Purpose
+
+`ai-dev clone` 將 `~/.config/custom-skills` 與相關來源的內容分發到各 AI 工具的目錄（Claude Code、OpenCode、Gemini CLI、Codex、Antigravity）。
+## Requirements
 ### Requirement: Clone Command (分發指令)
 
 CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內容分發到各工具目錄。
 
-> **變更說明**：分發流程新增 ECC 選擇性分發階段。在 custom-skills 和 custom repos 分發完成後，從 `~/.config/everything-claude-code/` 根據 `upstream/distribution.yaml` 選擇性分發 ECC 的 skills/agents/commands。
+> **變更說明**：分發流程新增檢查 CWD 的 `.ai-dev-project.yaml`。當同步到專案目錄時，跳過由 init-from 模板管理的檔案。
 
 #### Scenario: 基本分發流程（使用者模式）
 
@@ -34,6 +38,24 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 - Codex: `~/.codex/skills/`
 - Antigravity: `~/.gemini/antigravity/global_skills/`, `~/.gemini/antigravity/global_workflows/`
 
+#### Scenario: Skip files managed by init-from in project sync
+
+- **WHEN** `ai-dev clone` syncs to the current project directory
+- **THEN** the system SHALL check for `.ai-dev-project.yaml` in CWD
+- **THEN** if the tracking file exists, the system SHALL skip files listed in `managed_files`
+- **THEN** the system SHALL display "  ~ Skipped .claude/commands/tdd.md (managed by acme-ai-base)" for each skipped file
+
+#### Scenario: No tracking file — default behavior
+
+- **WHEN** `ai-dev clone` runs in a directory without `.ai-dev-project.yaml`
+- **THEN** the system SHALL proceed with normal distribution behavior (no files skipped)
+
+#### Scenario: Global directory distribution unaffected
+
+- **WHEN** `ai-dev clone` distributes to global directories (`~/.claude/`, `~/.gemini/`, etc.)
+- **THEN** the system SHALL NOT check `.ai-dev-project.yaml`
+- **THEN** global distribution SHALL proceed unchanged regardless of project tracking
+
 #### Scenario: 含 .clonepolicy.json 的 skill 使用逐檔複製
 
 - **WHEN** skill 目錄包含 `.clonepolicy.json`
@@ -52,10 +74,3 @@ CLI MUST (必須) 提供 `clone` 子命令，將 `~/.config/custom-skills` 內�
 - **THEN** 該 skill SHALL 不參與目錄層級的 ManifestTracker 衝突檢測（因已在檔案層級處理）
 - **THEN** ManifestTracker 仍 SHALL 記錄該 skill 的 hash（用於孤兒清理等功能）
 
-## REMOVED Requirements
-
-### Requirement: 開發者模式整合 ECC 來源
-
-**Reason**: ECC 內容改由 clone 分發流程直接從 `~/.config/everything-claude-code/` 處理，不再需要將 ECC 整合進開發目錄。`integrate_to_dev_project()` 的 ECC 段落（`shared.py:1561-1598`）應移除。
-
-**Migration**: ECC 的 skills/agents/commands 由 `ai-dev clone` 的 ECC 選擇性分發階段處理，直接分發到目標目錄。開發者不再需要在 repo 內維護 `sources/ecc/` 目錄。
