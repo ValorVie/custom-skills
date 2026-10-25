@@ -10,6 +10,14 @@
 
 ### 前置需求
 
+全域預設只保留精簡的 ECC 與 npx skills 清單，以
+`upstream/distribution.yaml`、`upstream/npx-skills.yaml` 為準。
+維護 framework 用的 `custom-skills-dev`、`custom-skills-doc-updater`、
+`custom-skills-ecc-analyze`、`custom-skills-upstream-ops`、
+`custom-skills-tool-overlap-analyzer` 改裝在本 repository 與
+`ai-dev-skills` 的專案層，不再全域安裝。維護者可在各 repository 根目錄
+逐一執行 `npx skills add ValorVie/ai-dev-skills --skill <名稱> -a claude-code codex --yes`。
+
 請先安裝 `uv` (Python 專案管理工具)：
 
 **macOS / Linux:**

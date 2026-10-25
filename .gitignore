@@ -50,3 +50,7 @@ openspec/.vector-search.db
 
 # Beads / Dolt files (added by bd init)
 *.gate.lock*
+
+# npx project skills are generated; skills-lock.json records their source.
+.agents/skills/
+.claude/skills/
