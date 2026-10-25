@@ -42,17 +42,11 @@ packages:
       - cloud-infrastructure-security
       - simplify
       - custom-skill-creator
-      - custom-skills-dev
-      - custom-skills-doc-updater
       - custom-skills-doc-writer
-      - custom-skills-ecc-analyze
       - custom-skills-git-commit
       - custom-skills-notify
       - custom-skills-plan-analyze
       - custom-skills-threads-research
-      - custom-skills-tool-overlap-analyzer
-      - custom-skills-upstream-ops
-      - discuss-multi-ai
       - eli5
       - first-principles
       - wiki
@@ -62,27 +56,12 @@ packages:
     rationale: Anthropic 官方維護，版本權威
     skills:
       - claude-api
-      - skill-creator
-
-  - repo: kepano/obsidian-skills
-    source: kepano-obsidian
-    rationale: Obsidian 官方作者 kepano 維護
-    skills:
-      - defuddle
-      - json-canvas
-      - obsidian-bases
-      - obsidian-cli
-      - obsidian-markdown
 
   - repo: affaan-m/everything-claude-code
     source: everything-claude-code
     rationale: 本地版經比對後無實質客製（僅差 origin 欄位），改用上游
     skills:
-      - codebase-onboarding
-      - context-budget
       - mcp-server-patterns
-      - safety-guard
-      - security-scan
 
   - repo: github/awesome-copilot
     source: github-awesome-copilot
@@ -91,9 +70,3 @@ packages:
       - acquire-codebase-knowledge
       - code-tour
       - docs-sync-audit
-
-  - repo: tanweai/pua
-    source: tanweai
-    rationale: PUA 官方維護
-    skills:
-      - pua
