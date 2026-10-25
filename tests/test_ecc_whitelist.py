@@ -270,7 +270,11 @@ def test_distribution_yaml_has_enabled_field():
     skills_cfg = data["distribute"]["skills"]
     assert "enabled" in skills_cfg
     assert isinstance(skills_cfg["enabled"], list)
-    assert len(skills_cfg["enabled"]) >= 50  # sanity check：白名單非空且具規模
+    assert set(skills_cfg["enabled"]) == {
+        "terminal-ops", "security-review", "e2e-testing", "python-patterns",
+        "python-testing", "docker-patterns", "mysql-patterns", "redis-patterns",
+    }
+    assert "claude" not in data["distribute"].get("commands", {})
     # exclude.skills 已移除
     assert "skills" not in data.get("exclude", {})
 
