@@ -1,6 +1,7 @@
 # Claude Code status line - PowerShell version (Windows)
-# Line 1: ~/dir - main*
-# Line 2: Opus 4.6 (1M context) | ctx 42% | 5h: 40% | 7d: 15% | 03-21 13:19
+# Line 1: session-name · ~/dir - main*
+# Line 2: Opus 5.5 xhigh ⚡ | 7d: 15% ↻ 11-05 00:00 | ctx 42% | cache 38m | 03-21 13:19
+# Claude Code no longer sends the 5-hour window, so only the weekly limit is shown.
 
 $input_json = [Console]::In.ReadToEnd() | ConvertFrom-Json
 
@@ -9,12 +10,14 @@ $model = $input_json.model.display_name
 $pct   = if ($null -ne $input_json.context_window.used_percentage) {
              [int]$input_json.context_window.used_percentage
          } else { $null }
-$rate_5h = if ($null -ne $input_json.rate_limits.five_hour.used_percentage) {
-               [int]$input_json.rate_limits.five_hour.used_percentage
-           } else { $null }
 $rate_7d = if ($null -ne $input_json.rate_limits.seven_day.used_percentage) {
                [int]$input_json.rate_limits.seven_day.used_percentage
            } else { $null }
+$reset_7d     = $input_json.rate_limits.seven_day.resets_at
+$session_name = $input_json.session_name
+$effort       = $input_json.effort.level
+$fast_mode    = $input_json.fast_mode -eq $true
+$cache        = $input_json.prompt_cache
 
 $e = [char]0x1B
 $blue   = "$e[38;5;117m"
@@ -58,19 +61,39 @@ try {
     }
 } catch {}
 
-# --- Context, rate limits ---
+# --- Model + effort + fast mode ---
+$model_str = $model
+if ($effort) { $model_str += " $effort" }
+if ($fast_mode) { $model_str += " " + [char]::ConvertFromUtf32(0x26A1) }
+
+# --- Context, weekly rate limit + reset time ---
 $ctx_str = if ($null -ne $pct) { "ctx $pct%" } else { "ctx --%" }
-$r5h_str = if ($null -ne $rate_5h) { "5h: $rate_5h%" } else { "5h: --%" }
 $r7d_str = if ($null -ne $rate_7d) { "7d: $rate_7d%" } else { "7d: --%" }
+if ($null -ne $rate_7d -and $null -ne $reset_7d) {
+    $reset_str = [DateTimeOffset]::FromUnixTimeSeconds([long]$reset_7d).LocalDateTime.ToString("MM-dd HH:mm")
+    $r7d_str += " " + [char]0x21BB + " " + $reset_str
+}
 
 $ctx_color = Get-PctColor $pct
-$r5h_color = Get-PctColor $rate_5h
 $r7d_color = Get-PctColor $rate_7d
+
+# --- Prompt cache: minutes until the cached prefix goes cold ---
+$cache_seg = ""
+if ($null -ne $cache) {
+    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    if ($cache.warm -eq $true -and $null -ne $cache.expires_at -and [long]$cache.expires_at -gt $now) {
+        $mins = [math]::Ceiling(([long]$cache.expires_at - $now) / 60)
+        $cache_seg = "${sep}${green}cache ${mins}m${reset}"
+    } else {
+        $cache_seg = "${sep}${grey}cache cold${reset}"
+    }
+}
 
 # --- Date and time ---
 $datetime_str = Get-Date -Format "MM-dd HH:mm"
 
-# Line 1: dir - branch
-Write-Host "${blue}$dir - $git_info${reset}"
-# Line 2: model | ctx XX% | 5h: XX% | 7d: XX% | datetime
-Write-Host "${grey}${model}${sep}${ctx_color}${ctx_str}${reset}${sep}${r5h_color}${r5h_str}${reset}${sep}${r7d_color}${r7d_str}${reset}${sep}${grey}${datetime_str}${reset}"
+# Line 1: [session name · ] dir - branch
+$session_prefix = if ($session_name) { "${grey}$session_name $([char]0x00B7) ${reset}" } else { "" }
+Write-Host "${session_prefix}${blue}$dir - $git_info${reset}"
+# Line 2: model effort | 7d: XX% ↻reset | ctx XX% | cache Nm | datetime
+Write-Host "${grey}${model_str}${sep}${r7d_color}${r7d_str}${reset}${sep}${ctx_color}${ctx_str}${reset}${cache_seg}${sep}${grey}${datetime_str}${reset}"
