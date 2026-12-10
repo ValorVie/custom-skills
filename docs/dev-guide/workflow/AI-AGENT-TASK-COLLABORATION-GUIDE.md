@@ -1,6 +1,6 @@
 # AI Agent 任務協作指南
 
-本指南說明如何把 Beads 任務契約、文件寫作、注意力維持與視覺說明組合成可移植的
+本指南說明如何把 Beads 任務契約、文件寫作與視覺說明組合成可移植的
 AI Agent 協作方式。重點不是每次載入所有 Skill，而是讓每個工具只處理自己負責的問題。
 
 ## 能力分工
@@ -11,7 +11,6 @@ AI Agent 協作方式。重點不是每次載入所有 Skill，而是讓每個�
 ├─ 需要正式文件       → custom-skills-doc-writer
 │                        ├─ humanizer-zh-tw：整理自然繁體中文
 │                        └─ ASD-STE100 原則／檢查器：輔助英文技術文字
-├─ 長任務容易失焦     → focus-skill
 └─ 關係難以用文字說明 → show-me
 ```
 
@@ -19,7 +18,6 @@ AI Agent 協作方式。重點不是每次載入所有 Skill，而是讓每個�
 | --- | --- | --- |
 | 專案 tracker 與任務契約 | 任務狀態、範圍、依賴、驗收與認領 | 文件語氣與圖表 |
 | `custom-skills-doc-writer` | 文件目的、結構、證據界線與維護位置 | 任務認領與執行授權 |
-| `focus-skill` | 維持目前焦點、已完成內容與下一個動作 | 取代 tracker 或正式規格 |
 | `show-me` | 用最小圖示說清楚流程、關係與責任邊界 | 驗證內容正確或證明系統可用 |
 
 專案規則與使用者指令永遠優先。安裝 Skill 不代表取得修改任務系統、Git、服務、資料庫
@@ -30,7 +28,6 @@ AI Agent 協作方式。重點不是每次載入所有 Skill，而是讓每個�
 在信任來源且專案允許執行 `npx` 的環境安裝：
 
 ```bash
-npx skills add example/focus-skill
 npx skills add humanlayer/skills --skill show-me
 ```
 
@@ -38,7 +35,6 @@ npx skills add humanlayer/skills --skill show-me
 
 來源：
 
-- [`example/focus-skill`](https://github.com/example/focus-skill)
 - [`humanlayer/skills` 的 `show-me`](https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me)
 
 ## 任務開始前
@@ -278,20 +274,8 @@ bd prime --no-memories
 
 直接依任務契約執行並驗證。只在出現對應問題時加入其他能力：
 
-- 工作跨多個階段、回合或 Agent，開始忘記目前焦點時，使用 `focus-skill`。
 - 要建立計畫、報告、指南、手冊或規範時，使用 `custom-skills-doc-writer`。
 - 讀者必須同時理解三個以上元件、分支或責任邊界時，使用 `show-me`。
-
-### 使用 `focus-skill`
-
-把它當成目前工作的短期導航，不是新的任務資料庫。狀態摘要只需要保留：
-
-- 目前唯一目標。
-- 已確認的證據與已完成事項。
-- 現在要做的下一個動作。
-- 未知、阻擋與停止條件。
-
-階段完成或上下文切換時更新摘要；正式狀態仍寫回 tracker，正式結論仍寫進版本控制文件。
 
 ### 撰寫正式文件
 
@@ -317,8 +301,7 @@ diff。圖放在相關說明旁邊，並刪除與目前問題無關的元件。
 ## 完成任務
 
 完成時先用任務契約的驗收方式檢查結果，再更新專案 tracker。文件保存可長期使用的
-結論、證據與操作入口；tracker 保存工作狀態；`focus-skill` 摘要在交接後可以丟棄；
-`show-me` 圖只在仍能幫助讀者時保留。
+結論、證據與操作入口；tracker 保存工作狀態；`show-me` 圖只在仍能幫助讀者時保留。
 
 ```text
 驗證成功
@@ -334,7 +317,6 @@ diff。圖放在相關說明旁邊，並刪除與目前問題無關的元件。
 - 建立任務後立刻認領，讓使用者只能事後修正範圍。
 - 要求使用者自己查資料並填完六項契約。
 - 把完整 tracker 手冊與目前任務狀態塞進每輪載入的 PRIME。
-- 用 `focus-skill` 摘要取代 tracker，造成兩份狀態互相漂移。
 - 用 `show-me` 圖表取代測試、來源或內容驗證。
 - 把 tracker 的即時進度逐字複製到長期文件。
 - 讓 Skill 覆蓋專案的安全、授權、Git 與資料規則。
